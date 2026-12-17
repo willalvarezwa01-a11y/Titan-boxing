@@ -19,7 +19,7 @@ Requisitos: **Node.js 22+**, **Java JDK 21+**, y **Android SDK** (o Android Stud
 
 ```bash
 # 1. Instalar dependencias
-npm install
+npm install --legacy-peer-deps
 
 # 2. Compilar el juego y sincronizar con Android
 npm run android:sync
