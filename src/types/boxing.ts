@@ -99,8 +99,54 @@ export interface ComboDefinition {
   description: string;
 }
 
+export type CutsceneSpeakerId =
+  | 'coach'
+  | 'promoter'
+  | 'narrator'
+  | 'player'
+  | 'rival'
+  | 'announcer';
+
+export type CutsceneSceneSetting =
+  | 'gym'
+  | 'press'
+  | 'locker'
+  | 'weigh_in'
+  | 'ring_walkout'
+  | 'arena_aftermath';
+
+export interface CutsceneLine {
+  speaker: CutsceneSpeakerId;
+  speakerName: string;
+  role: string;
+  text: string;
+  mood?: 'intense' | 'calm' | 'dramatic' | 'warning' | 'triumph';
+}
+
+export interface CutsceneChoice {
+  id: string;
+  label: string;
+  effectLabel: string;
+  powerDelta?: number;
+  defenseDelta?: number;
+  staminaDelta?: number;
+  startRage?: number;
+  reactionLine: string;
+}
+
+export interface StoryMatchBuffs {
+  powerBonus: number;
+  defenseBonus: number;
+  staminaBonus: number;
+  startRage: number;
+  speedBonus?: number;
+  chinBonus?: number;
+}
+
 export interface StoryChapter {
   chapter: number;
+  act: 1 | 2 | 3 | 4;
+  actTitle: string;
   title: string;
   venue: string;
   opponentId: string;
@@ -108,6 +154,13 @@ export interface StoryChapter {
   difficulty: DifficultyLevel;
   narrative: string;
   beltName: string;
+  setting: CutsceneSceneSetting;
+  headline: string;
+  preFightLines: CutsceneLine[];
+  preFightChoices: CutsceneChoice[];
+  victoryLines: CutsceneLine[];
+  defeatLines: CutsceneLine[];
+  trainingPointsReward: number;
 }
 
 export type FightOutcome =
@@ -164,6 +217,13 @@ export interface FightHudState {
   outcome: FightResult | null;
 }
 
+export interface StoryCampUpgrades {
+  powerLevel: number;
+  speedLevel: number;
+  defenseLevel: number;
+  chinLevel: number;
+}
+
 export interface CareerSaveData {
   unlockedChapter: number;
   completedChapters: number[];
@@ -173,6 +233,8 @@ export interface CareerSaveData {
   kos: number;
   bestCombo: number;
   fastestKoSec: number | null;
+  trainingPoints: number;
+  campUpgrades: StoryCampUpgrades;
 }
 
 export interface OnlineFighterSnapshot {

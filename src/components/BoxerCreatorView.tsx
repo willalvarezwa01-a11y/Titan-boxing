@@ -60,9 +60,12 @@ export const BoxerCreatorView: React.FC<BoxerCreatorViewProps> = ({
   onSaveBoxer,
   onBack,
 }) => {
-  const [draft, setDraft] = useState<BoxerProfile>(() =>
-    structuredClone(initialBoxer),
-  );
+  const [draft, setDraft] = useState<BoxerProfile>(() => ({
+    ...initialBoxer,
+    stats: { ...initialBoxer.stats },
+    appearance: { ...initialBoxer.appearance },
+    aiProfile: { ...initialBoxer.aiProfile },
+  }));
   const [activeTab, setActiveTab] = useState<'identity' | 'brand' | 'stats'>(
     'identity',
   );
@@ -111,11 +114,16 @@ export const BoxerCreatorView: React.FC<BoxerCreatorViewProps> = ({
 
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
-      alpha: false,
-      powerPreference: 'high-performance',
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        alpha: false,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      return;
+    }
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;

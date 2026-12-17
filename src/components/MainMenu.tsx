@@ -15,6 +15,7 @@ import {
 import { soundEngine } from '../audio/soundEngine';
 import { BOXERS, COMBO_LIST, PUNCH_LABELS, STORY_CHAPTERS } from '../data/boxers';
 import { BoxerProfile, CareerSaveData } from '../types/boxing';
+import { OfflineIndicator, PWAInstallButton } from './PWAInstallButton';
 
 interface MainMenuProps {
   save: CareerSaveData;
@@ -136,6 +137,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 <Volume2 className="h-4 w-4" />
               )}
             </button>
+            <PWAInstallButton />
             <button
               type="button"
               onClick={onOpenStory}
@@ -259,8 +261,9 @@ export const MainMenu: React.FC<MainMenuProps> = ({
 
             <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-xs text-zinc-400">
               <span>
-                Progreso Historia: Capítulo {Math.min(save.unlockedChapter, 8)}
-                /8
+                Progreso Historia: Ep.{' '}
+                {Math.min(save.unlockedChapter, STORY_CHAPTERS.length)}/
+                {STORY_CHAPTERS.length}
               </span>
               {!confirmReset ? (
                 <button
@@ -399,6 +402,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           </div>
         </div>
       )}
+      <OfflineIndicator />
     </div>
   );
 };

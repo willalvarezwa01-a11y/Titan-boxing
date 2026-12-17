@@ -414,96 +414,9 @@ export const COMBO_LIST: ComboDefinition[] = [
   },
 ];
 
-export const STORY_CHAPTERS: StoryChapter[] = [
-  {
-    chapter: 1,
-    title: 'Chispa en Las Vegas',
-    venue: 'Arena MGM Grand · Las Vegas',
-    opponentId: 'sugar-ray-leonard',
-    rounds: 3,
-    difficulty: 'contendiente',
-    narrative:
-      'Tu debut estelar bajo los reflectores. Sugar Ray Leonard pondrá a prueba tus reflejos con sus ráfagas de velocidad.',
-    beltName: 'Cinturón Contendiente Nevada',
-  },
-  {
-    chapter: 2,
-    title: 'Fuego Mexicano',
-    venue: 'Palacio de los Deportes · CDMX',
-    opponentId: 'julio-cesar-chavez',
-    rounds: 3,
-    difficulty: 'contendiente',
-    narrative:
-      'La leyenda de 107 victorias marcha hacia adelante sin retroceder. Usa tu Jab y esquives para frenar su presión.',
-    beltName: 'Cinturón Guerrero Azteca',
-  },
-  {
-    chapter: 3,
-    title: 'Tormenta del Pacífico',
-    venue: 'Mall of Asia Arena · Manila',
-    opponentId: 'manny-pacquiao',
-    rounds: 4,
-    difficulty: 'campeon',
-    narrative:
-      'El ciclón zurdo lanza combinaciones de cuatro golpes desde todos los ángulos. Bloquea y contragolpea con precisión.',
-    beltName: 'Cinturón Diamante Pacífico',
-  },
-  {
-    chapter: 4,
-    title: 'Muralla Invicta',
-    venue: 'T-Mobile Arena · Las Vegas',
-    opponentId: 'floyd-mayweather',
-    rounds: 4,
-    difficulty: 'campeon',
-    narrative:
-      'El invicto 50-0 se esconde detrás de su Philly Shell. Encadena combos de 3 y 4 golpes para quebrar su defensa.',
-    beltName: 'Cinturón Oro Puro',
-  },
-  {
-    chapter: 5,
-    title: 'Choque de Reyes',
-    venue: 'Estadio Akron · Guadalajara',
-    opponentId: 'canelo-alvarez',
-    rounds: 5,
-    difficulty: 'campeon',
-    narrative:
-      'El rey libra por libra mexicano te espera en casa. Cada golpe fallado puede terminar en un contragolpe fulminante.',
-    beltName: 'Cinturón Absoluto Supermediano',
-  },
-  {
-    chapter: 6,
-    title: 'Ajedrez de Gigantes',
-    venue: 'Kingdom Arena · Riad',
-    opponentId: 'oleksandr-usyk',
-    rounds: 5,
-    difficulty: 'titan',
-    narrative:
-      'Subes a la categoría reina frente al campeón técnico indiscutido. Administra tu resistencia y castiga cada apertura.',
-    beltName: 'Cinturón Unificado Pesado',
-  },
-  {
-    chapter: 7,
-    title: 'El Más Grande',
-    venue: 'Madison Square Garden · Nueva York',
-    opponentId: 'muhammad-ali',
-    rounds: 5,
-    difficulty: 'titan',
-    narrative:
-      'La prueba definitiva ante la leyenda inmortal. Esquiva su jab látigo y demuestra que perteneces al olimpo del boxeo.',
-    beltName: 'Cinturón Inmortal MSG',
-  },
-  {
-    chapter: 8,
-    title: 'Choque de Titanes',
-    venue: 'Caesars Palace · Noche de Campeones',
-    opponentId: 'mike-tyson',
-    rounds: 6,
-    difficulty: 'titan',
-    narrative:
-      'La batalla final por la corona suprema. Iron Mike sale a cazar el nocaut desde el segundo uno. Sobrevive y conquista la gloria.',
-    beltName: 'Corona Suprema Clash of Titans',
-  },
-];
+import { STORY_CHAPTERS_DATA } from './storyChapters';
+
+export const STORY_CHAPTERS: StoryChapter[] = STORY_CHAPTERS_DATA;
 
 export const PUNCH_LABELS: Record<string, string> = {
   jab: 'JAB',

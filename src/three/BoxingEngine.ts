@@ -11,6 +11,7 @@ import {
   OnlineFighterSnapshot,
   OnlineMatchEvent,
   PunchType,
+  StoryMatchBuffs,
 } from '../types/boxing';
 import {
   createBoxingRingArena,
@@ -75,6 +76,7 @@ export interface BoxingEngineConfig {
   difficulty: DifficultyLevel;
   totalRounds: number;
   roundDurationSec?: number;
+  storyBuffs?: StoryMatchBuffs;
   onlineBridge?: OnlineEngineBridge;
   onHudUpdate: (hud: FightHudState) => void;
 }
@@ -84,6 +86,7 @@ export class BoxingEngine {
   private opponentProfile: BoxerProfile;
   private playerProfile?: BoxerProfile;
   private difficulty: DifficultyLevel;
+  private storyBuffs?: StoryMatchBuffs;
   private onlineBridge?: OnlineEngineBridge;
   private onHudUpdate: (hud: FightHudState) => void;
 
@@ -184,11 +187,25 @@ export class BoxingEngine {
     this.opponentProfile = config.opponent;
     this.playerProfile = config.playerBoxer;
     this.difficulty = config.difficulty;
+    this.storyBuffs = config.storyBuffs;
     this.onlineBridge = config.onlineBridge;
     this.totalRounds = config.totalRounds;
     this.roundDurationSec = config.roundDurationSec ?? 90;
     this.roundTimeRemaining = this.roundDurationSec;
     this.onHudUpdate = config.onHudUpdate;
+
+    if (this.storyBuffs && !this.onlineBridge) {
+      this.playerMaxHp = Math.round(100 + (this.storyBuffs.chinBonus ?? 0));
+      this.playerHp = this.playerMaxHp;
+      this.playerMaxStamina = Math.round(
+        100 * (1 + (this.storyBuffs.staminaBonus ?? 0)),
+      );
+      this.playerStamina = this.playerMaxStamina;
+      this.titanRage = Math.min(
+        100,
+        Math.max(0, this.storyBuffs.startRage ?? 0),
+      );
+    }
 
     const diffHpScale =
       this.difficulty === 'contendiente'
@@ -569,6 +586,10 @@ export class BoxingEngine {
             ? 0.28
             : 0.3;
     const cancelBoost = this.comboChain.length > 1 ? 0.82 : 1.0;
+    const speedScale = Math.max(
+      0.75,
+      1 - (this.storyBuffs?.speedBonus ?? 0),
+    );
 
     if (type !== 'jab') {
       this.fovKick = Math.max(this.fovKick, 2.2);
@@ -577,7 +598,7 @@ export class BoxingEngine {
     this.activePunch = {
       type,
       elapsed: 0,
-      duration: baseDuration * cancelBoost,
+      duration: baseDuration * cancelBoost * speedScale,
       hitChecked: Boolean(this.onlineBridge),
       isCounter,
       comboMultiplier: matchedCombo ? matchedCombo.damageBonus : 1.0,
@@ -782,14 +803,19 @@ export class BoxingEngine {
 
       // Passive stamina & guard regeneration
       if (!this.activePunch && this.dodgeState.dir === null) {
-        const regenRate = this.isBlocking ? 8 : 20;
+        const staminaScale = 1 + (this.storyBuffs?.staminaBonus ?? 0);
+        const regenRate = (this.isBlocking ? 8 : 20) * staminaScale;
         this.playerStamina = Math.min(
           this.playerMaxStamina,
           this.playerStamina + regenRate * dt,
         );
       }
       if (!this.isBlocking) {
-        this.playerGuardHp = Math.min(100, this.playerGuardHp + 14 * dt);
+        const guardRegenScale = 1 + (this.storyBuffs?.defenseBonus ?? 0);
+        this.playerGuardHp = Math.min(
+          100,
+          this.playerGuardHp + 14 * guardRegenScale * dt,
+        );
       }
       this.opponentGuardHp = Math.min(100, this.opponentGuardHp + 9 * dt);
       this.opponentStun = Math.max(0, this.opponentStun - 6 * dt);
@@ -913,8 +939,9 @@ export class BoxingEngine {
     }
 
     // Clean hit!
+    const powerScale = 1 + (this.storyBuffs?.powerBonus ?? 0);
     const totalDamage =
-      baseDamage * punch.comboMultiplier * counterMult * dazedMult;
+      baseDamage * punch.comboMultiplier * counterMult * dazedMult * powerScale;
     this.opponentHp = Math.max(0, this.opponentHp - totalDamage);
     this.playerScore += Math.round(totalDamage * 1.5);
 
@@ -1183,11 +1210,19 @@ export class BoxingEngine {
       return;
     }
 
+    const defenseMitigation = Math.max(
+      0.55,
+      1 - (this.storyBuffs?.defenseBonus ?? 0) * 0.65,
+    );
+
     // Check player block
     if (this.isBlocking && this.playerGuardHp > 5) {
-      const blockedDmg = attack.damage * 0.18;
+      const blockedDmg = attack.damage * 0.18 * defenseMitigation;
       this.playerHp = Math.max(0, this.playerHp - blockedDmg);
-      this.playerGuardHp = Math.max(0, this.playerGuardHp - attack.damage * 1.45);
+      this.playerGuardHp = Math.max(
+        0,
+        this.playerGuardHp - attack.damage * 1.45 * defenseMitigation,
+      );
       this.cameraShake = 0.025;
       this.opponentScore += 4;
       soundEngine.playBlock();
@@ -1200,8 +1235,9 @@ export class BoxingEngine {
     }
 
     // Clean hit on player!
-    this.playerHp = Math.max(0, this.playerHp - attack.damage);
-    this.opponentScore += Math.round(attack.damage * 1.5);
+    const incomingDamage = attack.damage * defenseMitigation;
+    this.playerHp = Math.max(0, this.playerHp - incomingDamage);
+    this.opponentScore += Math.round(incomingDamage * 1.5);
     this.playerHitFlash = Date.now();
     this.cameraShake = 0.075;
     this.comboChain = [];

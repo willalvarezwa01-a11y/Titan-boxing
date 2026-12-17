@@ -12,6 +12,13 @@ export const DEFAULT_CAREER_SAVE: CareerSaveData = {
   kos: 0,
   bestCombo: 0,
   fastestKoSec: null,
+  trainingPoints: 2,
+  campUpgrades: {
+    powerLevel: 0,
+    speedLevel: 0,
+    defenseLevel: 0,
+    chinLevel: 0,
+  },
 };
 
 export const DEFAULT_CUSTOM_BOXER: BoxerProfile = {
@@ -70,7 +77,7 @@ export const DEFAULT_CUSTOM_BOXER: BoxerProfile = {
 export function loadCareerSave(): CareerSaveData {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_CAREER_SAVE };
+    if (!raw) return { ...DEFAULT_CAREER_SAVE, campUpgrades: { ...DEFAULT_CAREER_SAVE.campUpgrades } };
     const parsed = JSON.parse(raw) as Partial<CareerSaveData>;
     return {
       unlockedChapter: Math.max(1, Number(parsed.unlockedChapter ?? 1)),
@@ -84,9 +91,16 @@ export function loadCareerSave(): CareerSaveData {
       bestCombo: Number(parsed.bestCombo ?? 0),
       fastestKoSec:
         typeof parsed.fastestKoSec === 'number' ? parsed.fastestKoSec : null,
+      trainingPoints: Number(parsed.trainingPoints ?? 2),
+      campUpgrades: {
+        powerLevel: Number(parsed.campUpgrades?.powerLevel ?? 0),
+        speedLevel: Number(parsed.campUpgrades?.speedLevel ?? 0),
+        defenseLevel: Number(parsed.campUpgrades?.defenseLevel ?? 0),
+        chinLevel: Number(parsed.campUpgrades?.chinLevel ?? 0),
+      },
     };
   } catch {
-    return { ...DEFAULT_CAREER_SAVE };
+    return { ...DEFAULT_CAREER_SAVE, campUpgrades: { ...DEFAULT_CAREER_SAVE.campUpgrades } };
   }
 }
 
@@ -104,13 +118,22 @@ export function resetCareerProgress(): CareerSaveData {
   return fresh;
 }
 
+function cloneBoxerProfile(profile: BoxerProfile): BoxerProfile {
+  return {
+    ...profile,
+    stats: { ...profile.stats },
+    appearance: { ...profile.appearance },
+    aiProfile: { ...profile.aiProfile },
+  };
+}
+
 export function loadCustomBoxer(): BoxerProfile {
   try {
     const raw = window.localStorage.getItem(CUSTOM_BOXER_KEY);
-    if (!raw) return structuredClone(DEFAULT_CUSTOM_BOXER);
+    if (!raw) return cloneBoxerProfile(DEFAULT_CUSTOM_BOXER);
     const parsed = JSON.parse(raw) as Partial<BoxerProfile>;
     return {
-      ...DEFAULT_CUSTOM_BOXER,
+      ...cloneBoxerProfile(DEFAULT_CUSTOM_BOXER),
       ...parsed,
       stats: {
         ...DEFAULT_CUSTOM_BOXER.stats,
@@ -120,9 +143,13 @@ export function loadCustomBoxer(): BoxerProfile {
         ...DEFAULT_CUSTOM_BOXER.appearance,
         ...(parsed.appearance ?? {}),
       },
+      aiProfile: {
+        ...DEFAULT_CUSTOM_BOXER.aiProfile,
+        ...(parsed.aiProfile ?? {}),
+      },
     };
   } catch {
-    return structuredClone(DEFAULT_CUSTOM_BOXER);
+    return cloneBoxerProfile(DEFAULT_CUSTOM_BOXER);
   }
 }
 

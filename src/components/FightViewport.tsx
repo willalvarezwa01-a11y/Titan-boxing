@@ -22,6 +22,7 @@ import {
   OnlineFighterSnapshot,
   OnlineMatchEvent,
   PunchType,
+  StoryMatchBuffs,
 } from '../types/boxing';
 
 interface FightViewportProps {
@@ -30,6 +31,7 @@ interface FightViewportProps {
   difficulty: DifficultyLevel;
   totalRounds: number;
   venueLabel: string;
+  storyBuffs?: StoryMatchBuffs;
   onlineSocket?: WebSocket | null;
   onlineYouSlot?: 0 | 1;
   onFightComplete: (result: FightResult) => void;
@@ -78,6 +80,7 @@ export const FightViewport: React.FC<FightViewportProps> = ({
   difficulty,
   totalRounds,
   venueLabel,
+  storyBuffs,
   onlineSocket,
   onlineYouSlot,
   onFightComplete,
@@ -141,6 +144,7 @@ export const FightViewport: React.FC<FightViewportProps> = ({
       difficulty,
       totalRounds,
       roundDurationSec: 90,
+      storyBuffs,
       onlineBridge,
       onHudUpdate: (nextHud) => {
         setHud(nextHud);
@@ -223,6 +227,7 @@ export const FightViewport: React.FC<FightViewportProps> = ({
     playerBoxer,
     difficulty,
     totalRounds,
+    storyBuffs,
     matchKey,
     onlineSocket,
     onlineYouSlot,
@@ -391,7 +396,7 @@ export const FightViewport: React.FC<FightViewportProps> = ({
                 {playerBoxer?.name ? playerBoxer.name.toUpperCase() : 'TÚ (TITÁN)'}
               </span>
               <span className="font-mono-num text-emerald-400">
-                {hud.playerHp}%
+                {Math.round(playerHpPct)}%
               </span>
             </div>
             <div className="mt-1 h-2.5 w-full overflow-hidden rounded-sm bg-white/10">
