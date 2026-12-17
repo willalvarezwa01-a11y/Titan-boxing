@@ -1,0 +1,6 @@
+{
+  "name": "Clash of Titans Boxing",
+  "description": "Juego de boxeo 3D en primera persona con combos dinámicos, Modo Historia y Combate Libre contra leyendas reales actuales y clásicas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
